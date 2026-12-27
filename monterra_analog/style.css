@@ -1,0 +1,37 @@
+/* Monterra Analog Audio Recorder – colours come from the active GTK theme, only shapes are set here */
+.ma-root undershoot, .ma-root overshoot { background: none; box-shadow: none; }
+.ma-root { font-family: Inter, Ubuntu, sans-serif; }
+window.ma-window.csd, window.ma-window.csd:backdrop { border-top-left-radius: 0; border-top-right-radius: 0; }
+.ma-sidebar { padding: 22px 14px; }
+.ma-sidebar.light { background-color: #ECECEF; border-bottom-left-radius: 10px; }
+.ma-sidebar.dark { background-color: #232326; border-bottom-left-radius: 10px; }
+.maximized .ma-sidebar, .tiled .ma-sidebar, .solid-csd .ma-sidebar { border-radius: 0; }
+.ma-brand { font-size: 17px; font-weight: 700; }
+.ma-nav, .ma-nav row { background-color: transparent; }
+.ma-nav row { border-radius: 9px; padding: 0; margin-bottom: 2px; outline: none; }
+.ma-nav row:hover { background-color: alpha(@theme_fg_color, 0.05); }
+.ma-nav row:selected, .ma-nav row:selected:hover { background-color: alpha(@theme_selected_bg_color, 0.16); color: @theme_fg_color; }
+.ma-nav row:selected label { color: @theme_fg_color; }
+.ma-nav row:selected .ma-navname { font-weight: 700; }
+.ma-step { padding: 7px 10px; }
+.ma-step label { font-size: 13px; }
+.ma-foot { font-size: 11px; opacity: 0.55; margin-left: 8px; }
+.ma-title { font-size: 24px; font-weight: 800; }
+.ma-card { border-radius: 14px; padding: 12px 14px; border: 2px solid transparent; background-image: none;
+  background-color: alpha(@theme_fg_color, 0.045); box-shadow: none; }
+.ma-name { font-weight: 700; font-size: 14px; }
+.ma-small { font-size: 12px; opacity: 0.72; }
+.ma-list { border-radius: 14px; background-color: alpha(@theme_fg_color, 0.035); }
+.ma-list row { padding: 10px 14px; border-bottom: 1px solid alpha(@theme_fg_color, 0.06); background: none; outline: none; }
+.ma-list row:focus { background-color: alpha(@theme_fg_color, 0.04); }
+.ma-list row:last-child { border-bottom: none; }
+.ma-bar { padding: 12px 24px; border-top: 1px solid alpha(@theme_fg_color, 0.09); }
+button.ma-go { border-radius: 9px; font-weight: 600; padding: 6px 22px; }
+.ma-desc { font-size: 13.5px; opacity: 0.78; }
+.ma-sidebar .ma-card { padding: 11px 12px 12px 12px; }
+.ma-sidebar combobox button { min-height: 28px; }
+.ma-key { font-weight: 700; padding: 3px 10px; border-radius: 7px; background-color: alpha(@theme_fg_color, 0.08); }
+.ma-value { font-size: 13px; font-weight: 600; font-feature-settings: "tnum"; }
+button.ma-link { padding: 0 4px; min-height: 20px; border: none; background: none; box-shadow: none; }
+button.ma-link label { color: @theme_selected_bg_color; font-weight: 600; font-size: 12px; }
+.ma-sub { font-size: 12.5px; font-weight: 600; opacity: 0.62; }
