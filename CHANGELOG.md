@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8 – 2026-12-28
+- A cover that was found stays for every recording until you look for another one and it is found – also when the fields are emptied, when a search finds nothing or the server does not answer, and after the next start. “Remove” takes it away
+- New program icon: a large cassette with the Monterra sign on the badge
+
+## 1.7.4 – 2026-12-27
+- Cassette and tape turn as soon as playback is on, like the record – before, they stood still until music arrived
+
 ## 1.7.3 – 2026-12-27
 - First public version
 - Fixed: in rare cases the last moments of a recording were lost when it was stopped, short ones could be empty – they were still waiting in a buffer

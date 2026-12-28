@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Draws logo, card icons and hero pictures.
-   python3 make_assets.py DISC_PLAYER_LOGO.svg PHOSPHOR_DIR MONTERRA_REPO   (needs rsvg-convert, Pillow)"""
+   python3 make_assets.py FAMILY_LOGO.svg PHOSPHOR_DIR MONTERRA_REPO   (needs rsvg-convert, Pillow)"""
 import io, os, re, subprocess, sys
 from PIL import Image
 LOGO, PH, REPO = sys.argv[1:4]
@@ -12,10 +12,13 @@ def glyph(name, style="fill"):
     return re.search(r"<svg[^>]*>(.*)</svg>", s, re.S).group(1)
 
 
-# logo: the family logo, a cassette on the badge
+# logo: tile, badge, colours and shadows of the family logo, but a large cassette and the Monterra sign on the badge
 s = open(LOGO).read()
-i = s.rindex('<g transform="translate(661')
-s = s[:i] + f'<g transform="translate(671 667) scale(0.8984375)" fill="url(#tile)">{glyph("cassette-tape")}</g>\n</svg>\n'
+i, j = s.index('<g transform="translate(160 160)'), s.index("</svg></g>") + len("</svg></g>")
+sign, badge = s[i:j], s[j:s.rindex('<g transform="translate(6')]
+sign = sign[sign.index("<svg"):-len("</g>")].replace('fill="#FFFFFF"', 'fill="url(#tile)"').replace('stroke-width="18"', 'stroke-width="26"')
+s = (s[:i] + f'<g transform="translate(115.2 88) scale(3.1)" filter="url(#sh2)" fill="#FFFFFF">{glyph("cassette-tape")}</g>'
+     + badge + f'<g transform="translate(673.4 673.4) scale(0.44)">{sign}</g>\n</svg>\n')
 open(f"{OUT}/icons/monterra-analog-audio-recorder.svg", "w").write(s)
 
 SQ = "M32 5 C50.5 5 59 6.8 59 32 C59 57.2 50.5 59 32 59 C13.5 59 5 57.2 5 32 C5 6.8 13.5 5 32 5 Z"

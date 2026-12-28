@@ -6,6 +6,8 @@ Gibt den Ton eines USB-Audio-Grabbers über die Soundkarte wieder und zeigt dabe
 
 ![Monterra Analog Audio Recorder](previews/monterra-analog-audio-recorder.jpg)
 
+> **Nur für Linux Mint 27 Cinnamon (Wayland).** Alle Apps der Monterra-Serie sind ausschließlich für Linux Mint 27 Cinnamon (Wayland) entwickelt und optimiert. Es gibt keinen X11-Support mehr.
+
 | Kassetten mit Rauschunterdrückung | Tonband |
 |---|---|
 | ![Kassetten mit Rauschunterdrückung](previews/cassette.jpg) | ![Tonband](previews/tape.jpg) |
@@ -16,7 +18,7 @@ Gibt den Ton eines USB-Audio-Grabbers über die Soundkarte wieder und zeigt dabe
 
 - **Wiedergabe:** Der USB-Grabber wird von selbst gefunden, auch nach dem Aus- und Einstecken. Ist er weg, bleibt es still; auf ein Mikrofon wird nie ausgewichen. Andere Ein- und Ausgänge sind wählbar.
 - **VU-Meter** mit der Trägheit echter Instrumente (99 % nach 0,3 s), PEAK-Lampe, drei Lichtfarben, 0 VU einstellbar.
-- **Drei Geräte:** Der Tonarm senkt sich, sobald Musik kommt, und hebt sich nach 10 s Stille. Tempo (33/45) und Plattengröße (30/17 cm) sind am Gerät wählbar, der Arm richtet sich danach. Bei Kassette (C46 bis C120) und Tonband (270 bis 730 m) ist die Bandlänge wählbar. Bänder laufen mit dem Signal, das Zählwerk zeigt die Spielzeit und lässt sich mit RESET auf null stellen.
+- **Drei Geräte:** Der Tonarm senkt sich, sobald Musik kommt, und hebt sich nach 10 s Stille. Tempo (33/45) und Plattengröße (30/17 cm) sind am Gerät wählbar, der Arm richtet sich danach. Bei Kassette (C46 bis C120) und Tonband (270 bis 730 m) ist die Bandlänge wählbar. Platte und Bänder drehen sich, solange die Wiedergabe läuft; das Zählwerk zeigt die Spielzeit und lässt sich mit RESET auf null stellen.
 - **Rauschunterdrückung für Kassetten:** Die Tasten OFF, B und C am Kassettendeck dekodieren Aufnahmen mit Dolby B oder C, bei der Wiedergabe und in der aufgenommenen Datei. Umgekehrt lässt sich der Ausgang kodieren, um mit einem angeschlossenen Deck auf Kassette zu überspielen (Einstellungen).
 - **Aufnahme** als WAV (16/24 Bit) oder MP3 (192/320 kbit/s), während die Musik weiterläuft. Solange aufgenommen wird, bleiben Bildschirmschoner und Sperrbildschirm aus. Eingangspegel und Balance wirken auf die Datei, die Lautstärke nicht. Vor 4 GB beginnt bei WAV eine neue Datei.
 - **Einzelne Tracks:** Nach der Aufnahme wird jeder Track eine eigene Datei, am Anfang und Ende beschnitten, mit Nummer, Titel, Interpret, Album und Cover. Dafür lädt das Programm zusammen mit dem Cover die Titelliste des Albums und legt die bekannten Längen über die Aufnahme; so werden leise Passagen nicht mit Pausen verwechselt, und die Plattenseite wird von selbst erkannt. Gehen Stücke ineinander über, wird nach der Länge getrennt und die Stelle gemeldet. Ohne passende Titelliste trennt das Programm nach der Stille, ohne Titel.
@@ -24,7 +26,7 @@ Gibt den Ton eines USB-Audio-Grabbers über die Soundkarte wieder und zeigt dabe
 - **Blenden:** Jeder Track beginnt mit einer Einblendung und endet mit einer Ausblendung von 1 Sekunde. Sie liegen möglichst in der Pause neben der Musik, damit der erste und letzte Ton erhalten bleibt; an nahtlosen Übergängen gibt es keine.
 - **Oder eine Datei:** Auch hier wird jeder Track für sich beschnitten, alle liegen dann hintereinander in einer Datei. Die ungeschnittene Aufnahme bleibt als „(Original)“ daneben, wenn gewünscht. Ohne Titelliste werden Stücke unter 20 s und Pausen unter 1,5 s nicht getrennt.
 - **Metadaten:** Interpret, Album, Titel und Cover stehen nach der Aufnahme in der MP3- oder WAV-Datei. Es zählt, was beim Beenden eingetragen ist. Nicht jedes Programm zeigt sie bei WAV an, deshalb liegt das Cover dort zusätzlich als Bild daneben.
-- **Cover aus dem Internet:** Interpret und Album eintragen, die Suche läuft im Hintergrund, und das Bild erscheint auf dem Gerät. „Anderes“ zeigt den nächsten Treffer.
+- **Cover aus dem Internet:** Interpret und Album eintragen, die Suche läuft im Hintergrund, und das Bild erscheint auf dem Gerät. „Anderes“ zeigt den nächsten Treffer. Das Cover gilt für jede Aufnahme, bis du ein neues suchst und es gefunden wird, auch nach dem nächsten Start; „Entfernen“ nimmt es weg.
 
 ## Installation
 
@@ -52,6 +54,21 @@ Leertaste Wiedergabe/Stopp · R Aufnahme · + / − Lautstärke · M Stumm · 1 
 ## Tests
 
 `python3 tests/test_noise.py`, `python3 tests/test_sound.py`, `python3 tests/test_trim.py`, `python3 tests/test_tracks.py` (ohne Soundkarte; brauchen `ffmpeg` und `python3-numpy`)
+
+## Die Monterra-Serie
+
+Ein Look für den ganzen Desktop. Die anderen Apps der Serie:
+
+| App | Was es ist |
+|---|---|
+| **[Monterra](https://github.com/planetblogger/Monterra)** | Das Theme selbst: hell und dunkel, Dock, Menüleiste, 13 Akzentfarben, Symbole und Hintergründe |
+| **[Monterra Files](https://github.com/planetblogger/Monterra-Files)** | Dateimanager mit fünf Ansichten, Schnellvorschau, zwei Bereichen und Tags |
+| **[Monterra Disc Player](https://github.com/planetblogger/Monterra-Disc-Player)** | DVD- und Blu-ray-Player mit Disc-Menüs |
+| **[Monterra Extension Suite](https://github.com/planetblogger/Monterra-Extension-Suite)** | Fünf Schreibtisch-Widgets: Wetter, To-Do, Notizen, Uhr, Media Reminder |
+| **Monterra Wallpaper Pack (4-Seasons)** | Acht 4K-Hintergründe mit ruhiger Bewegung, auch für Sperr- und Anmeldebildschirm |
+| **[Monterra Cleaner](https://github.com/planetblogger/Monterra-Cleaner)** | Entfernt gefahrlos, was Programme zurücklassen |
+
+![Die Monterra-Serie](previews/monterra-series.jpg)
 
 ## Lizenz
 

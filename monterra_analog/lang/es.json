@@ -139,5 +139,9 @@
  "As noted on the cassette. Works with the cassette deck; recordings then have less hiss too": "Como indica el casete. Actúa con la pletina de casete; las grabaciones también tendrán menos ruido",
  "without artist": "sin artista",
  "Only for recording onto a cassette: the connected deck gets the sound with Dolby. Volume at 100%": "Solo para grabar en un casete: la pletina conectada recibe el sonido con Dolby. Volumen al 100 %",
- "%d%%": "%d %%"
+ "%d%%": "%d %%",
+ "Previous cover": "Portada anterior",
+ "It is used for every recording until a new one is found": "Se usa en cada grabación hasta que se encuentre una nueva",
+ "Remove": "Quitar",
+ "Record without this cover": "Grabar sin esta portada"
 }

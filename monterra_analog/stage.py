@@ -194,7 +194,7 @@ class Stage(Gtk.DrawingArea):
     def _deck_step(self, dt):
         st, moved = self.st, False
         arm = isinstance(self.deck, decks.Turntable)
-        want = 1.0 if st.on and (arm or st.signal) else 0.0
+        want = 1.0 if st.on else 0.0           # like the real devices: play is pressed, so it turns, with music or without
         motor = st.motor + (want - st.motor) * min(1.0, dt / (0.45 if arm else 0.16))
         st.motor = want if abs(want - motor) < 0.004 else motor
         if st.motor:

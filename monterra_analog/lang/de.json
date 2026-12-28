@@ -139,5 +139,9 @@
  "As noted on the cassette. Works with the cassette deck; recordings then have less hiss too": "Wie auf der Kassette vermerkt. Wirkt beim Kassettendeck, auch die Aufnahmen rauschen dann weniger",
  "without artist": "ohne Interpret",
  "Only for recording onto a cassette: the connected deck gets the sound with Dolby. Volume at 100%": "Nur zum Überspielen auf Kassette: Das angeschlossene Deck bekommt den Ton mit Dolby. Lautstärke auf 100 %",
- "%d%%": "%d %%"
+ "%d%%": "%d %%",
+ "Previous cover": "Bisheriges Cover",
+ "It is used for every recording until a new one is found": "Es gilt für jede Aufnahme, bis ein neues gefunden wird",
+ "Remove": "Entfernen",
+ "Record without this cover": "Ohne dieses Cover aufnehmen"
 }

@@ -13,10 +13,12 @@ from . import VERSION, cover, recorder  # noqa: E402
 from .app import NAME  # noqa: E402
 from .decks import DECKS, sign  # noqa: E402
 from .draw import art, rrect  # noqa: E402
+from .settings import FILE  # noqa: E402
 from .texts import _  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 APP_ID = "io.github.planetblogger.MonterraAnalogAudioRecorder"
+COVER = os.path.join(os.path.dirname(FILE), "cover")               # the picture that is in use, for the next start
 PACKAGES = "gir1.2-gstreamer-1.0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good"
 
 
@@ -96,7 +98,8 @@ class Window(Gtk.ApplicationWindow):
         self.awake, self.calls = 0, 0          # what the desktop is asked not to do now, and the number of that request
         self.quiet = False                     # own changes of the controls do not count as the user's
         self.stage = None
-        self.cover = None                      # bytes of the picture, for the recording
+        self.cover = self.surface = None       # the picture for the recordings: its bytes, the same to draw
+        self.shown = "off"                     # state of the search, see covered
         self.saved, self.trouble = "", ""      # last recording
         self.cutting, self.result = 0, ""      # recordings being cut; what came out of it
         self.typing = self.shown_time = 0
@@ -124,6 +127,7 @@ class Window(Gtk.ApplicationWindow):
         self.show_all()
         self.side.set_visible(self.s["side"])
         self.variant()
+        self._last_cover()
         self.nav.select_row(self.rows[self.s["deck"]])
         self.nav.connect("row-selected", self._chosen)
         self.ports()
@@ -230,8 +234,7 @@ class Window(Gtk.ApplicationWindow):
         self.found.set_ellipsize(Pango.EllipsizeMode.END)
         h.pack_start(self.found, True, True, 0)
         self.other = css(Gtk.Button(label=_("Another"), relief=Gtk.ReliefStyle.NONE, no_show_all=True), "ma-link")
-        self.other.set_tooltip_text(_("Show the next cover found"))
-        self.other.connect("clicked", lambda *_a: self.finder.other() if self.stage.cover else self.finder.again())
+        self.other.connect("clicked", lambda *_a: self._other())
         h.pack_start(self.other, False, False, 0)
         v.pack_start(h, False, False, 0)
         self.found.set_text(_("Cover from the internet"))
@@ -498,10 +501,10 @@ class Window(Gtk.ApplicationWindow):
         if name and self.artist.get_text().strip() in ("", self.guess):              # else the recording would have no artist
             self._fill(name)
             self.guess = name
-            self.stage.album(self.stage.cover, name, self.album.get_text().strip())
-        if lists:
+            self.stage.album(self.surface, name, self.album.get_text().strip())
+        if lists and self.shown != "kept":
             t = lists[0]["tracks"]
-            self.found.set_text((_("Cover") + ", " if self.cover else "") + _("%d titles") % len(t))
+            self.found.set_text((_("Cover") + ", " if self.shown == "found" else "") + _("%d titles") % len(t))
             self.found.set_tooltip_text("\n".join("%s%s  %s" % (x[3], x[2], x[0]) for x in t))
 
     def _fill(self, name):
@@ -542,23 +545,68 @@ class Window(Gtk.ApplicationWindow):
         return False
 
     def covered(self, state, data):
+        """Answer of the search. A cover stays, also for the recordings to come, until another one is found or it is removed"""
+        pix = cover.picture(data) if data else None
         if state == "searching":
             self.sheets = []
-        else:
-            pix = cover.picture(data) if data else None
-            if state == "found" and not pix:
-                state = "none"
-            self.cover = data if pix else None
-            surf = Gdk.cairo_surface_create_from_pixbuf(pix, 1, None) if pix else None
-            self.stage.album(surf, self.artist.get_text().strip(), self.album.get_text().strip())
-            self.thumb.queue_draw()
-        self.found.set_text({"searching": _("Searching …"), "found": _("Cover found"), "none": _("No cover found"),
+        elif pix:
+            self._keep_cover(data, pix)
+        elif state == "found":
+            state = "none"
+        if state in ("none", "off") and self.cover:
+            state = "kept"
+        self.shown = state
+        if state != "searching":
+            self.stage.album(self.surface, self.artist.get_text().strip(), self.album.get_text().strip())
+        self.thumb.queue_draw()
+        self.found.set_text({"searching": _("Searching …"), "found": _("Cover found"), "none": _("No cover found"), "kept": _("Previous cover"),
                              "busy": _("Server is busy"), "offline": _("No connection")}.get(state, _("Cover from the internet")))
-        self.found.set_tooltip_text(self.finder.reason if state in ("busy", "offline") else None)
-        again = state in ("busy", "offline")
-        self.other.set_label(_("Try again") if again else _("Another"))
-        self.other.set_tooltip_text(None if again else _("Show the next cover found"))
-        self.other.set_visible(again or state == "found")
+        self.found.set_tooltip_text(self.finder.reason if state in ("busy", "offline") else
+                                    _("It is used for every recording until a new one is found") if state == "kept" else None)
+        action = {"found": (_("Another"), _("Show the next cover found")), "kept": (_("Remove"), _("Record without this cover")),
+                  "busy": (_("Try again"), None), "offline": (_("Try again"), None)}.get(state)
+        if action:
+            self.other.set_label(action[0])
+            self.other.set_tooltip_text(action[1])
+        self.other.set_visible(bool(action))
+
+    def _keep_cover(self, data, pix, save=True):
+        """data None = no cover any more. It is kept in a file for the next start"""
+        self.cover = data
+        self.surface = Gdk.cairo_surface_create_from_pixbuf(pix, 1, None) if pix else None
+        if not save:
+            return
+        try:
+            if data:
+                os.makedirs(os.path.dirname(COVER), exist_ok=True)
+                with open(COVER + ".new", "wb") as f:
+                    f.write(data)
+                os.replace(COVER + ".new", COVER)
+            elif os.path.exists(COVER):
+                os.unlink(COVER)
+        except OSError as e:
+            print("cover:", e)
+
+    def _last_cover(self):
+        """The cover of the last time"""
+        try:
+            with open(COVER, "rb") as f:
+                data = f.read()
+        except OSError:
+            return
+        pix = cover.picture(data)
+        if pix:
+            self._keep_cover(data, pix, False)
+            self.covered("off", None)
+
+    def _other(self):
+        if self.shown == "found":
+            self.finder.other()
+        elif self.shown == "kept":
+            self._keep_cover(None, None)
+            self.covered("none" if self.album.get_text().strip() and self.s["cover"] else "off", None)
+        else:
+            self.finder.again()
 
     # -------------------------------------------------------------- lists
     def ports(self):

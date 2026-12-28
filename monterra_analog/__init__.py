@@ -1,2 +1,2 @@
 # Monterra Analog Audio Recorder
-VERSION = "1.7.3"
+VERSION = "1.8"
