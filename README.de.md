@@ -11,8 +11,10 @@ Gibt den Ton eines USB-Audio-Grabbers über die Soundkarte wieder und zeigt dabe
 | Kassetten mit Rauschunterdrückung | Tonband |
 |---|---|
 | ![Kassetten mit Rauschunterdrückung](previews/cassette.jpg) | ![Tonband](previews/tape.jpg) |
-| **Einzelne Tracks** | **Einstellungen** |
-| ![Von der Plattenseite zu einzelnen Tracks](previews/tracks.jpg) | ![Einstellungen](previews/settings.jpg) |
+| **Einzelne Tracks** | **Album auswählen** |
+| ![Von der Plattenseite zu einzelnen Tracks](previews/tracks.jpg) | ![Album auswählen](previews/albums.jpg) |
+| **Einstellungen** | |
+| ![Einstellungen](previews/settings.jpg) | |
 
 ## Funktionen
 
@@ -26,7 +28,7 @@ Gibt den Ton eines USB-Audio-Grabbers über die Soundkarte wieder und zeigt dabe
 - **Blenden:** Jeder Track beginnt mit einer Einblendung und endet mit einer Ausblendung von 1 Sekunde. Sie liegen möglichst in der Pause neben der Musik, damit der erste und letzte Ton erhalten bleibt; an nahtlosen Übergängen gibt es keine.
 - **Oder eine Datei:** Auch hier wird jeder Track für sich beschnitten, alle liegen dann hintereinander in einer Datei. Die ungeschnittene Aufnahme bleibt als „(Original)“ daneben, wenn gewünscht. Ohne Titelliste werden Stücke unter 20 s und Pausen unter 1,5 s nicht getrennt.
 - **Metadaten:** Interpret, Album, Titel und Cover stehen nach der Aufnahme in der MP3- oder WAV-Datei. Es zählt, was beim Beenden eingetragen ist. Nicht jedes Programm zeigt sie bei WAV an, deshalb liegt das Cover dort zusätzlich als Bild daneben.
-- **Cover aus dem Internet:** Interpret und Album eintragen, die Suche läuft im Hintergrund, und das Bild erscheint auf dem Gerät. „Anderes“ zeigt den nächsten Treffer. Das Cover gilt für jede Aufnahme, bis du ein neues suchst und es gefunden wird, auch nach dem nächsten Start; „Entfernen“ nimmt es weg.
+- **Cover aus dem Internet:** Interpret und Album eintragen, die Suche läuft im Hintergrund, und das Bild erscheint auf dem Gerät. „Auswählen …“ oder ein Klick auf das Cover öffnet eine Liste aller gefundenen Alben mit Cover, Interpret, Jahr und Art; dort wählst du das richtige, die Titelliste kommt gleich mit. Das Cover gilt für jede Aufnahme, bis du ein neues suchst und es gefunden wird, auch nach dem nächsten Start; das kleine × auf dem Bild nimmt es weg.
 
 ## Installation
 
@@ -63,6 +65,7 @@ Ein Look für den ganzen Desktop. Die anderen Apps der Serie:
 |---|---|
 | **[Monterra](https://github.com/planetblogger/Monterra)** | Das Theme selbst: hell und dunkel, Dock, Menüleiste, 13 Akzentfarben, Symbole und Hintergründe |
 | **[Monterra Files](https://github.com/planetblogger/Monterra-Files)** | Dateimanager mit fünf Ansichten, Schnellvorschau, zwei Bereichen und Tags |
+| **[Monterra AVision Center](https://github.com/planetblogger/Monterra-AVision-Center)** | Medienzentrale für Bilder, Videos, Musik, Webradio, IPTV, YouTube und Mediatheken |
 | **[Monterra Disc Player](https://github.com/planetblogger/Monterra-Disc-Player)** | DVD- und Blu-ray-Player mit Disc-Menüs |
 | **[Monterra Extension Suite](https://github.com/planetblogger/Monterra-Extension-Suite)** | Fünf Schreibtisch-Widgets: Wetter, To-Do, Notizen, Uhr, Media Reminder |
 | **[Monterra Wallpaper Pack (4-Seasons)](https://github.com/planetblogger/Monterra-Wallpaper-Pack-4-Seasons)** | Acht 4K-Hintergründe mit ruhiger Bewegung, auch für Sperr- und Anmeldebildschirm |

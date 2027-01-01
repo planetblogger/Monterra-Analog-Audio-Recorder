@@ -58,6 +58,15 @@ def best_input(ports):
     return found[0] if found else None
 
 
+def calm_gstreamer():
+    """GStreamer's list of devices stumbles over sound formats it does not know, such as DTS-HD or TrueHD of an HDMI output,
+    and complains once for each. The device is listed all the same, so this one complaint is left out; all others are shown"""
+    def report(domain, level, text, *_a):
+        if not (text and "gst_caps_append" in text and "caps2" in text):
+            GLib.log_default_handler(domain, level, text, None)
+    GLib.log_set_handler("GStreamer", GLib.LogLevelFlags.LEVEL_CRITICAL, report, None)
+
+
 class Engine:
     """Calls changed() on a new state, ports_changed() on plugging, level(rms, peak) with dB pairs"""
 
@@ -85,6 +94,7 @@ class Engine:
         self.missing = missing
         self.noise = not missing and noise.load()
         self.provider = None if missing else Gst.DeviceProviderFactory.get_by_name("pulsedeviceprovider")
+        calm_gstreamer()
         self._watch()
 
     # ------------------------------------------------------------ devices

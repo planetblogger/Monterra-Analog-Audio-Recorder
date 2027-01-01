@@ -25,6 +25,9 @@ window.ma-window.csd, window.ma-window.csd:backdrop { border-top-left-radius: 0;
 .ma-list row { padding: 10px 14px; border-bottom: 1px solid alpha(@theme_fg_color, 0.06); background: none; outline: none; }
 .ma-list row:focus { background-color: alpha(@theme_fg_color, 0.04); }
 .ma-list row:last-child { border-bottom: none; }
+.ma-albums row { padding: 9px 12px; }
+.ma-albums row:selected, .ma-albums row:selected:hover { background-color: alpha(@theme_selected_bg_color, 0.18); }
+.ma-albums row:selected label, .ma-albums row:selected image, .ma-albums row:selected widget { color: @theme_fg_color; }
 .ma-bar { padding: 12px 24px; border-top: 1px solid alpha(@theme_fg_color, 0.09); }
 button.ma-go { border-radius: 9px; font-weight: 600; padding: 6px 22px; }
 .ma-desc { font-size: 13.5px; opacity: 0.78; }
@@ -34,4 +37,8 @@ button.ma-go { border-radius: 9px; font-weight: 600; padding: 6px 22px; }
 .ma-value { font-size: 13px; font-weight: 600; font-feature-settings: "tnum"; }
 button.ma-link { padding: 0 4px; min-height: 20px; border: none; background: none; box-shadow: none; }
 button.ma-link label { color: @theme_selected_bg_color; font-weight: 600; font-size: 12px; }
+button.ma-away { min-width: 18px; min-height: 18px; padding: 0; margin: 3px; border: none; border-radius: 99px; box-shadow: none;
+  background-image: none; background-color: rgba(0,0,0,0.55); color: white; -gtk-icon-shadow: none; }
+button.ma-away image { color: white; -gtk-icon-transform: scale(0.75); }
+button.ma-away:hover, button.ma-away:focus { background-color: @theme_selected_bg_color; }
 .ma-sub { font-size: 12.5px; font-weight: 600; opacity: 0.62; }

@@ -11,6 +11,7 @@ from gi.repository import Gdk, GdkPixbuf, Gio, GLib, GObject, Gtk, Pango  # noqa
 
 from . import VERSION, cover, recorder  # noqa: E402
 from .app import NAME  # noqa: E402
+from .chooser import Chooser  # noqa: E402
 from .decks import DECKS, sign  # noqa: E402
 from .draw import art, rrect  # noqa: E402
 from .settings import FILE  # noqa: E402
@@ -103,6 +104,7 @@ class Window(Gtk.ApplicationWindow):
         self.saved, self.trouble = "", ""      # last recording
         self.cutting, self.result = 0, ""      # recordings being cut; what came out of it
         self.typing = self.shown_time = 0
+        self.picked = None                     # artist, album and number of the album chosen from the list
         self.guess = ""                        # artist that was not typed but found with the album
         self.engine = Engine(self.s, self.changed, self.ports, self.level, self.recorded)
         self.stage = Stage(self.s, self.engine, self.toggle, self.sync, self.record)
@@ -127,6 +129,7 @@ class Window(Gtk.ApplicationWindow):
         self.show_all()
         self.side.set_visible(self.s["side"])
         self.variant()
+        self.covered("off", None)
         self._last_cover()
         self.nav.select_row(self.rows[self.s["deck"]])
         self.nav.connect("row-selected", self._chosen)
@@ -211,7 +214,19 @@ class Window(Gtk.ApplicationWindow):
         self.thumb = Gtk.DrawingArea(valign=Gtk.Align.CENTER)
         self.thumb.set_size_request(66, 66)
         self.thumb.connect("draw", self._thumb)
-        h.pack_start(self.thumb, False, False, 0)
+        self.thumb.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
+        self.thumb.connect("button-press-event", lambda _w, b: b.button == 1 and b.type == Gdk.EventType.BUTTON_PRESS and self.choose())
+        self.away = css(Gtk.Button.new_from_icon_name("window-close-symbolic", Gtk.IconSize.MENU), "ma-away")
+        self.away.set_property("no-show-all", True)
+        self.away.set_halign(Gtk.Align.END)
+        self.away.set_valign(Gtk.Align.START)
+        self.away.set_tooltip_text(_("Remove cover"))
+        self.away.get_accessible().set_name(_("Remove cover"))
+        self.away.connect("clicked", lambda *_a: self._remove_cover())
+        over = Gtk.Overlay(valign=Gtk.Align.CENTER)
+        over.add(self.thumb)
+        over.add_overlay(self.away)
+        h.pack_start(over, False, False, 0)
         e = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         self.artist, self.album, self.piece = Gtk.Entry(), Gtk.Entry(), Gtk.Entry()
         for w, name in ((self.artist, _("Artist")), (self.album, _("Album")), (self.piece, _("Title"))):
@@ -223,7 +238,7 @@ class Window(Gtk.ApplicationWindow):
                 w.connect("activate", lambda *_a: self.stage.grab_focus())
                 continue
             w.connect("changed", lambda *_a: self.quiet or self.typed(1200))
-            w.connect("activate", lambda *_a: self.typed(1))
+            w.connect("activate", lambda *_a: self.choose())
             e.pack_start(w, False, False, 0)
         h.pack_start(e, True, True, 0)
         v.pack_start(h, False, False, 0)
@@ -233,7 +248,7 @@ class Window(Gtk.ApplicationWindow):
         self.found = label("", "ma-small", wrap=False)
         self.found.set_ellipsize(Pango.EllipsizeMode.END)
         h.pack_start(self.found, True, True, 0)
-        self.other = css(Gtk.Button(label=_("Another"), relief=Gtk.ReliefStyle.NONE, no_show_all=True), "ma-link")
+        self.other = css(Gtk.Button(label=_("Choose …"), relief=Gtk.ReliefStyle.NONE, no_show_all=True), "ma-link")
         self.other.connect("clicked", lambda *_a: self._other())
         h.pack_start(self.other, False, False, 0)
         v.pack_start(h, False, False, 0)
@@ -507,10 +522,12 @@ class Window(Gtk.ApplicationWindow):
             self.found.set_text((_("Cover") + ", " if self.shown == "found" else "") + _("%d titles") % len(t))
             self.found.set_tooltip_text("\n".join("%s%s  %s" % (x[3], x[2], x[0]) for x in t))
 
-    def _fill(self, name):
-        """Set the artist without starting a search"""
+    def _fill(self, name, album=None):
+        """Set artist and album without starting a search"""
         self.quiet = True
         self.artist.set_text(name)
+        if album is not None:
+            self.album.set_text(album)
         self.quiet = False
 
     def show_folder(self):
@@ -536,7 +553,11 @@ class Window(Gtk.ApplicationWindow):
                 self._fill("")
             self.guess = ""
         artist, album = self.artist.get_text().strip(), self.album.get_text().strip()
-        if self.s["cover"] and album:
+        if self.picked and self.picked[:2] != (artist, album):
+            self.picked = None
+        if self.s["cover"] and album and self.picked:
+            self.finder.search(*self.picked)
+        elif self.s["cover"] and album:
             self.finder.search(artist, album)
         else:
             self.finder.cancel()
@@ -563,12 +584,11 @@ class Window(Gtk.ApplicationWindow):
                              "busy": _("Server is busy"), "offline": _("No connection")}.get(state, _("Cover from the internet")))
         self.found.set_tooltip_text(self.finder.reason if state in ("busy", "offline") else
                                     _("It is used for every recording until a new one is found") if state == "kept" else None)
-        action = {"found": (_("Another"), _("Show the next cover found")), "kept": (_("Remove"), _("Record without this cover")),
-                  "busy": (_("Try again"), None), "offline": (_("Try again"), None)}.get(state)
-        if action:
-            self.other.set_label(action[0])
-            self.other.set_tooltip_text(action[1])
-        self.other.set_visible(bool(action))
+        again = state in ("busy", "offline")
+        self.other.set_label(_("Try again") if again else _("Choose …"))
+        self.other.set_tooltip_text(None if again else _("Show all albums found and choose the right one"))
+        self.other.set_visible(state != "searching" and self.s["cover"])
+        self.away.set_visible(bool(self.cover))
 
     def _keep_cover(self, data, pix, save=True):
         """data None = no cover any more. It is kept in a file for the next start"""
@@ -599,14 +619,34 @@ class Window(Gtk.ApplicationWindow):
             self._keep_cover(data, pix, False)
             self.covered("off", None)
 
+    def _remove_cover(self):
+        if self.shown == "searching":          # otherwise the next one would come right away
+            self.finder.cancel()
+        self._keep_cover(None, None)
+        self.picked = None
+        self.covered("off", None)
+
     def _other(self):
-        if self.shown == "found":
-            self.finder.other()
-        elif self.shown == "kept":
-            self._keep_cover(None, None)
-            self.covered("none" if self.album.get_text().strip() and self.s["cover"] else "off", None)
-        else:
+        if self.shown in ("busy", "offline"):
             self.finder.again()
+        else:
+            self.choose()
+
+    def choose(self):
+        """Window with all albums found; what is chosen there stays until another choice or other text"""
+        if self.typing:
+            GLib.source_remove(self.typing)
+            self.typing = 0
+        if self.s["cover"]:
+            artist, album, _title = self.words()
+            Chooser(self, "" if artist == self.guess else artist, album, self.picked and self.picked[2], self.chosen,
+                    self._remove_cover if self.cover else None)
+
+    def chosen(self, album):
+        self.guess = ""
+        self._fill(album["artist"], album["title"])
+        self.picked = (album["artist"], album["title"], album["id"])
+        self.finder.search(*self.picked)
 
     # -------------------------------------------------------------- lists
     def ports(self):
@@ -707,6 +747,14 @@ class Window(Gtk.ApplicationWindow):
         self.engine.quit()
         self.s.save()
 
+    def end(self):
+        """Close from outside. An open dialog would hold the window back, so it goes first"""
+        for w in Gtk.Window.list_toplevels():
+            if w is not self and w.get_modal() and w.get_visible():
+                w.close()
+        self.close()
+        return True
+
     # -------------------------------------------------------------- menu, keys
     def sound_settings(self):
         for cmd in (["cinnamon-settings", "sound"], ["pavucontrol"]):
@@ -787,7 +835,7 @@ def run(play):
             load_style()
             win = Window(app, play)
             for n in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):       # ended from outside: finish the recording first
-                GLib.unix_signal_add(GLib.PRIORITY_HIGH, n, lambda: win.close() or True)
+                GLib.unix_signal_add(GLib.PRIORITY_HIGH, n, win.end)
         win.present()
     app.connect("activate", activate)
     return app.run(None)

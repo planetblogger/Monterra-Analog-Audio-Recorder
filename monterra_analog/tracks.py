@@ -24,8 +24,9 @@ def _plain(title):
     return re.sub(r"\W+", "", re.sub(r"[(\[].*?[)\]]", "", title).lower()) or title.lower()
 
 
-def _credit(x):
-    return "".join((c.get("name") or "") + (c.get("joinphrase") or "") for c in x.get("artist-credit") or [] if isinstance(c, dict))
+def credit(x):
+    """Names of the artists; answers to a search have them one level deeper"""
+    return "".join((c.get("name") or (c.get("artist") or {}).get("name") or "") + (c.get("joinphrase") or "") for c in x.get("artist-credit") or [] if isinstance(c, dict))
 
 
 def sheets(releases):
@@ -40,12 +41,12 @@ def sheets(releases):
                 ms = t.get("length") or (t.get("recording") or {}).get("length")
                 secs = ms / 1000 if isinstance(ms, (int, float)) and ms > 3000 else None
                 side = re.match(r"([A-Z])\s*\d*$", str(t.get("number") or "").strip().upper())
-                who = _credit(t)
-                tracks.append([title, secs, n + 1, side.group(1) if side else "", who if who and who != _credit(r) else "", d + 1])
+                who = credit(t)
+                tracks.append([title, secs, n + 1, side.group(1) if side else "", who if who and who != credit(r) else "", d + 1])
                 if secs:
                     lengths.setdefault(_plain(title), []).append(secs)
             analog = bool(re.search(r"vinyl|cassette|tape|reel|shellac", str(m.get("format") or ""), re.I)) or bool(tracks[0][3])
-            out.append({"analog": analog, "discs": len(media), "artist": _credit(r).strip(), "tracks": tracks})
+            out.append({"analog": analog, "discs": len(media), "artist": credit(r).strip(), "tracks": tracks})
     found, seen = [], set()
     for s in out:                              # vinyl is often listed without lengths: take them from the other editions
         for t in s["tracks"]:

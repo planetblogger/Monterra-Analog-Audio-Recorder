@@ -168,14 +168,15 @@ class Cover(unittest.TestCase):
                     self.end_headers()
                     return
                 if self.path.startswith("/find"):
-                    hits = [] if "nothing" in self.path else [{"id": i, "score": s} for i, s in (("a", 100), ("b", 95), ("c", 90), ("d", 10))]
+                    hits = [] if "nothing" in self.path else [{"id": i, "score": s, "title": "Title " + i, "first-release-date": "1980-05", "primary-type": "Album",
+                                                                 "secondary-types": ["Live"], "artist-credit": [{"name": "Al", "joinphrase": " & "}, {"artist": {"name": "Bo"}}]} for i, s in (("a", 100), ("b", 95), ("c", 90), ("d", 10))]
                     body = json.dumps({"release-groups": hits}).encode()
                 elif self.path.startswith("/ed"):
                     at = int(self.path.split("offset=")[1])      # one edition per answer, as with very long albums
                     one = {"media": [{"format": '12" Vinyl' if at else "CD", "tracks": [
                         {"number": ("A%d" if at else "%d") % n, "title": "Song %d" % n, "length": None if at else 60000 * n} for n in (1, 2)]}]}
                     body = json.dumps({"release-count": 2, "releases": [one]}).encode()
-                elif "/a" in self.path:
+                elif "/a/" in self.path:
                     code = 404
                 else:
                     body = JPG + self.path.encode()
@@ -188,9 +189,10 @@ class Cover(unittest.TestCase):
         cls.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
         base = "http://127.0.0.1:%d" % cls.server.server_port
-        cover.ALBUMS, cover.PICTURES, cover.PAUSE = base + "/find", base + "/pic/%s", 0.01
+        cover.ALBUMS, cover.PICTURES, cover.PAUSE = base + "/find", base + "/pic/%s/%d", 0.01
         cover.EDITIONS = base + "/ed"
         cover.TRIES = (0, 0.05, 0.05)
+        cover.CACHE = TMP + "/covers"          # never the pictures of the user or of the last run
 
     def ask(self, *words):
         got, self.lists = [], []
@@ -199,18 +201,12 @@ class Cover(unittest.TestCase):
         self.assertTrue(spin(lambda: got[-1][0] != "searching" and self.lists))
         return c, got
 
-    def test_found_next_and_cache(self):
+    def test_found_and_cache(self):
         c, got = self.ask('A "B"', "Album & more")
         self.assertEqual(got[-1][0], "found")
-        self.assertTrue(got[-1][1].endswith(b"/pic/b"))
+        self.assertTrue(got[-1][1].endswith(b"/pic/b/500"))
         self.assertIsNotNone(cover.picture(got[-1][1]))
         self.assertIn("MonterraAnalogAudioRecorder", self.asked[0][1])
-        for want in (b"/pic/c", b"/pic/b"):
-            n = len(got)
-            c.other()
-            spin(lambda: len(got) >= n + 2)
-            self.assertTrue(got[-1][1].endswith(want), got[-1][1][-8:])
-        spin(lambda: False, 0.5)               # the track list comes a little later
         n = len(self.asked)
         self.ask('A "B"', "Album & more")
         self.assertEqual(len(self.asked), n, "from the cache")
@@ -234,13 +230,13 @@ class Cover(unittest.TestCase):
         cover.ALBUMS = old
 
     def test_refused_for_a_moment(self):
-        self.refuse.update({"/find": [503, 503], "/pic/b": [500]})
-        self.assertTrue(self.ask("moment", "x")[1][-1][1].endswith(b"/pic/b"))
+        self.refuse.update({"/find": [503, 503], "/pic/b/500": [500]})
+        self.assertTrue(self.ask("moment", "x")[1][-1][1].endswith(b"/pic/b/500"))
 
     def test_broken_pictures_are_skipped(self):
         for code in (403, 502):
-            self.refuse["/pic/b"] = [code] * 9
-            self.assertTrue(self.ask("broken", str(code))[1][-1][1].endswith(b"/pic/c"))
+            self.refuse["/pic/b/500"] = [code] * 9
+            self.assertTrue(self.ask("broken", str(code))[1][-1][1].endswith(b"/pic/c/500"))
         self.refuse.clear()
 
     def test_busy(self):
@@ -263,6 +259,47 @@ class Cover(unittest.TestCase):
         finally:
             cover.socket.getaddrinfo = real
 
+    def test_chosen_album(self):
+        c, got = self.ask("Someone", "Chosen", "c")
+        self.assertTrue(got[-1][1].endswith(b"/pic/c/500"))
+        self.assertEqual(len(self.lists[0]), 2)
+        n = len(self.asked)
+        self.ask("Other spelling", "Chosen", "c")
+        self.assertEqual(len(self.asked), n, "from the cache, whatever the text says")
+        self.assertEqual(self.ask("Someone", "Chosen", "a")[1][-1], ("none", None))      # never the picture of another album
+        self.assertEqual(len(self.lists[0]), 2)
+
+    def test_list_of_albums(self):
+        got, pictures = [], {}
+        s = cover.AlbumSearch(lambda *a: got.append(a), pictures.__setitem__)
+        s.search("Al", "list")
+        self.assertTrue(spin(lambda: len(pictures) == 3))
+        self.assertEqual([g[0] for g in got], ["searching", "found"])
+        self.assertEqual(got[1][1][1], {"id": "b", "title": "Title b", "artist": "Al & Bo", "year": "1980", "kind": ["Album", "Live"]})
+        self.assertEqual([a["id"] for a in got[1][1]], ["a", "b", "c"])
+        self.assertIsNone(pictures["a"])
+        self.assertTrue(pictures["b"].endswith(b"/pic/b/250"))
+        del got[:]
+        s.search("", "nothing")
+        spin(lambda: len(got) == 2)
+        self.assertEqual(got[-1], ("none", [], ""))
+        self.refuse["/find"] = [503] * 9
+        s.search("list", "busy")
+        spin(lambda: len(got) == 4)
+        self.refuse.clear()
+        self.assertEqual((got[-1][0], "503" in got[-1][2]), ("busy", True))
+        del got[:]
+        s.search("first", "x")
+        s.cancel()
+        spin(lambda: False, 0.4)
+        self.assertEqual([g[0] for g in got], ["searching"])
+
+    def test_strange_answers(self):
+        self.assertEqual(cover._read(b"no json"), [])
+        self.assertEqual(cover._read(b"[]"), [])
+        odd = cover._read(b'{"release-groups": [null, {"score": 100}, {"id": "x", "score": "99", "title": null, "artist-credit": null, "secondary-types": null}]}')
+        self.assertEqual(odd, [{"id": "x", "title": "?", "artist": "", "year": "", "kind": []}])
+
     def test_only_newest(self):
         got = []
         c = cover.CoverSearch(lambda s, d: got.append(s))
@@ -274,6 +311,18 @@ class Cover(unittest.TestCase):
 
     def test_no_picture(self):
         self.assertIsNone(cover.picture(b"<html>"))
+
+
+class Complaints(unittest.TestCase):
+    def test_only_the_known_one_is_left_out(self):
+        code = ("import sys, ctypes; sys.path.insert(0, %r)\n"
+                "from monterra_analog import engine as e\n"
+                "e.Gst.init(None); e.calm_gstreamer()\n"
+                "g = ctypes.CDLL('libgstreamer-1.0.so.0'); g.gst_caps_new_empty.restype = ctypes.c_void_p\n"
+                "g.gst_caps_append(ctypes.c_void_p(g.gst_caps_new_empty()), None); g.gst_caps_get_size(None)\n") % sys.path[0]
+        text = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True).stderr
+        self.assertNotIn("gst_caps_append", text)
+        self.assertIn("gst_caps_get_size", text)
 
 
 class Clocks(unittest.TestCase):

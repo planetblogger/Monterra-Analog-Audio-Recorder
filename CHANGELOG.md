@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.9.1 – 2026-12-31
+- Remove the cover directly: a small × on the picture takes it away, also in the middle of a recording. A search that is still running does not bring it back
+- Fixed: “gst_caps_append: assertion 'GST_IS_CAPS (caps2)' failed” in the terminal at the start. GStreamer reported sound formats of an output that it does not know (such as DTS-HD or TrueHD over HDMI); playback and recordings were never affected
+
+## 1.9 – 2026-12-31
+- Choose the right album from a list: “Choose …” or a click on the cover opens a window with all albums found – cover, title, artist, year and kind (album, single, live, compilation …). The album you take brings its cover, artist, title and track list, also in the middle of a recording. The search can be changed in the window; it replaces the button “Another”
+- “Remove cover” is in the same window
+- Fixed: when the program was ended from outside while a dialog was open, it went on running
+
 ## 1.8 – 2026-12-28
 - A cover that was found stays for every recording until you look for another one and it is found – also when the fields are emptied, when a search finds nothing or the server does not answer, and after the next start. “Remove” takes it away
 - New program icon: a large cassette with the Monterra sign on the badge

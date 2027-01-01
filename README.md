@@ -11,8 +11,10 @@ Plays the sound of a USB audio grabber through the sound card and shows what use
 | Cassettes with noise reduction | Reel to reel |
 |---|---|
 | ![Cassettes with noise reduction](previews/cassette.jpg) | ![Reel to reel](previews/tape.jpg) |
-| **Single tracks** | **Settings** |
-| ![From the side of a record to single tracks](previews/tracks.jpg) | ![Settings](previews/settings.jpg) |
+| **Single tracks** | **Choose the album** |
+| ![From the side of a record to single tracks](previews/tracks.jpg) | ![Choose the album](previews/albums.jpg) |
+| **Settings** | |
+| ![Settings](previews/settings.jpg) | |
 
 ## Features
 
@@ -26,7 +28,7 @@ Plays the sound of a USB audio grabber through the sound card and shows what use
 - **Fades:** every track begins with a fade-in and ends with a fade-out of 1 second. Where there is room they lie in the gap beside the music, so that the first and last note stay whole; where tracks run into each other there are none.
 - **Or one file:** here too every track is trimmed on its own, all of them then follow each other in one file. The uncut recording stays beside it as “(Original)” if wanted. Without a track list, pieces under 20 s and gaps under 1.5 s are not separated.
 - **Metadata:** artist, album, title and cover are inside the MP3 or WAV file after the recording. What is typed in when the recording ends counts. Not every program shows them for WAV, so the cover also lies beside it as a picture.
-- **Covers from the internet:** type artist and album, the search runs in the background and the picture appears on the device. “Another” shows the next match. The cover stays for every recording until you look for a new one and it is found, also after the next start; “Remove” takes it away.
+- **Covers from the internet:** type artist and album, the search runs in the background and the picture appears on the device. “Choose …” or a click on the cover opens a list of all albums found, with cover, artist, year and kind, so you can take the right one; its track list comes with it. The cover stays for every recording until you look for a new one and it is found, also after the next start; the small × on the picture takes it away.
 
 ## Installation
 
@@ -63,6 +65,7 @@ One look for the whole desktop. The other apps of the series:
 |---|---|
 | **[Monterra](https://github.com/planetblogger/Monterra)** | The theme itself: light and dark, dock, menu bar, 13 accent colours, icons and wallpapers |
 | **[Monterra Files](https://github.com/planetblogger/Monterra-Files)** | File manager with five views, quick preview, two panes and tags |
+| **[Monterra AVision Center](https://github.com/planetblogger/Monterra-AVision-Center)** | Media centre for pictures, videos, music, web radio, IPTV, YouTube and media libraries |
 | **[Monterra Disc Player](https://github.com/planetblogger/Monterra-Disc-Player)** | DVD and Blu-ray player with disc menus |
 | **[Monterra Extension Suite](https://github.com/planetblogger/Monterra-Extension-Suite)** | Five desktop widgets: Weather, To-Do, Notes, Clock, Media Reminder |
 | **[Monterra Wallpaper Pack (4-Seasons)](https://github.com/planetblogger/Monterra-Wallpaper-Pack-4-Seasons)** | Eight 4K wallpapers with gentle motion, also for lock and login screen |
